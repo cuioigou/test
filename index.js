@@ -657,6 +657,19 @@ function buildBase64Links(nodePrefix, argoDomain, uuid, opts = {}) {
   return Buffer.from(links.join('\n') + '\n', 'utf-8').toString('base64') + '\n';
 }
 
+function formatClashYamlForRequest(yamlText, req) {
+  const ua = String((req && req.headers && req.headers['user-agent']) || '').toLowerCase();
+  const pcParam = String((req && req.query && req.query.pc) || '').toLowerCase();
+  const isDesktopClash =
+    pcParam === '1' ||
+    pcParam === 'true' ||
+    /(clash-verge|clash\.verge|nyanpasu|clash-party)/.test(ua);
+  if (isDesktopClash) {
+    return yamlText;
+  }
+  return yamlText.replace(/^[ \t]*- DOMAIN,play\.googleapis\.com,REJECT\r?\n/gm, '');
+}
+
 function createApp(state) {
   const app = express();
   app.disable('x-powered-by');
@@ -676,7 +689,7 @@ function createApp(state) {
         'Content-Type': 'text/yaml; charset=utf-8',
         'Profile-Update-Interval': '24',
       });
-      return res.send(req.method === 'HEAD' ? undefined : state.clashYaml);
+      return res.send(req.method === 'HEAD' ? undefined : formatClashYamlForRequest(state.clashYaml, req));
     });
 
     app.get(`${prefix}/sub`, (req, res) => {
@@ -696,7 +709,7 @@ function createApp(state) {
           'Content-Type': 'text/yaml; charset=utf-8',
           'Profile-Update-Interval': '24',
         });
-        return res.send(req.method === 'HEAD' ? undefined : state.clashYaml);
+        return res.send(req.method === 'HEAD' ? undefined : formatClashYamlForRequest(state.clashYaml, req));
       }
 
       res.status(200).set({
