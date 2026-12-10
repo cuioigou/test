@@ -37,11 +37,11 @@ const DEFAULT_AUX_CFG = {
 
 // Verified Cloudflare edge endpoints (2026-11-28 CBN WLAN 2MB benchmark: 428-552 KB/s)
 const CF_ENDPOINTS = [
-  { ip: '104.18.49.15', label: '高速优选1' },
+  { ip: '172.67.73.14', label: '官方Anycast' },
+  { ip: '172.64.67.117', label: '高速优选1' },
+  { ip: '162.159.0.1', label: '电信优选' },
+  { ip: '104.16.242.139', label: '联通优选' },
   { ip: '104.19.148.175', label: '高速优选2' },
-  { ip: '104.26.0.211', label: '香港优选' },
-  { ip: '104.21.14.15', label: '官方Anycast' },
-  { ip: '104.21.238.175', label: '电信优选' },
 ];
 
 const STUN_DOMAINS = [
